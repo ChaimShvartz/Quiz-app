@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>חידון המוח - Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container" id="main-container">
+
+        <svg class="timer-svg" id="timer-svg-element">
+            <rect x="0" y="0" width="100%" height="100%" rx="40" class="timer-rect-bg"></rect>
+            <rect id="timer-stroke" x="0" y="0" width="100%" height="100%" rx="40" class="timer-rect-progress"></rect>
+        </svg>
+
+        <div id="home-screen">
+            <h1>המוח שלך: חידון הידע</h1>
+            <p>מוכנים לבחון את האינטליגנציה שלכם?</p>
+            <button class="btn start-btn" onclick="startQuiz()">התחל חידון</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="quiz-header">
+                <div class="badge" id="question-counter">שאלה 1 מתוך 0</div>
+                <div class="badge" id="score-display">ניקוד: 0 ✨</div>
+            </div>
+
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div id="timer-text">10</div>
+
+            <div class="quiz-content">
+                <h2 id="question-text">טוען שאלה...</h2>
+                <div id="options-container" class="options-grid"></div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h2>החידון הסתיים!</h2>
+            <div class="final-score" id="final-score-text">0/0</div>
+            <button class="btn restart-btn" onclick="restartQuiz()">נסה שוב</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
