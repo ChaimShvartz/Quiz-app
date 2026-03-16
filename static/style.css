@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap');
-
-/* הגדרות בסיסיות */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Orbitron:wght@700&display=swap');
 body {
     font-family: 'Assistant', sans-serif;
     margin: 0;
@@ -8,42 +7,71 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #4b1a8a 0%, #2e0d5e 100%);
+    /* גרדיאנט רדיאלי שיוצר סגול עמוק וחזק במרכז שמתכהה לקצוות */
+    background: radial-gradient(circle at center, #6a1b9a 0%, #310a5d 50%, #1a0533 100%);
     color: white;
     overflow: hidden;
 }
 
-/* הקונטיינר הראשי */
 .container {
     position: relative;
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(15px);
+    background: rgba(46, 13, 94, 0.4);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+
+    /* 1. רדיוסים זהים (הכל 40px) */
     border-radius: 40px;
-    padding: 40px;
+
+    padding: 35px 30px;
     width: 90%;
-    max-width: 500px;
-    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
-    text-align: center;
-    z-index: 1;
-    box-sizing: border-box;
+    max-width: 420px;
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+    border: none;
+
+    /* 3. כיסוי חיצוני מושלם - מונע דליפות */
+    overflow: hidden;
 }
 
-/* טיימר המסגרת - SVG */
-.timer-svg {
+/* המסגרת העבה (4px) והזוהרת המתוקנת */
+.container::before {
+    content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
+    inset: -4px;
+
+    /* 1. רדיוס זהים (הכל 40px) - זה הסוד לפינה נקייה */
+    border-radius: 40px;
+
+    padding: 4px;
+    background: linear-gradient(135deg, #00f2ff 0%, #7000ff 100%);
+
+    /* 2. -webkit-mask מלוטש ומדויק יותר */
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
     pointer-events: none;
-    transform: scaleX(-1); /* היפוך כיוון לעברית */
+    z-index: -1;
+    animation: borderGlow 3s infinite alternate ease-in-out;
 }
 
-.timer-rect-bg {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.1);
-    stroke-width: 6;
+@keyframes borderGlow {
+    0% {
+        opacity: 0.7;
+        filter: drop-shadow(0 0 8px rgba(0, 242, 255, 0.5));
+    }
+    100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 18px rgba(0, 242, 255, 0.9));
+    }
+}
+
+.container > *:not(.timer-svg) {
+    position: relative;
+    z-index: 2;
 }
 
 .timer-rect-progress {
@@ -51,167 +79,784 @@ body {
     stroke: #00d2ff;
     stroke-width: 6;
     stroke-linecap: round;
-    transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+    transition: stroke-dashoffset 0.1s linear;
     filter: drop-shadow(0 0 8px #00d2ff);
 }
 
-/* כותרות וטקסטים */
-h1 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 800; }
-h2 { font-size: 1.8rem; margin-bottom: 30px; font-weight: 800; text-align: right; }
 
-.quiz-header {
+.timer-svg-circle {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform: rotate(90deg); /* גורם לטיימר להתחיל מלמעלה */
+}
+
+.timer-circle-bg,
+.timer-circle-progress {
+    fill: none !important; /* זה יעלים את העיגול השחור מיד */
+}
+
+.timer-circle-progress {
+    stroke: #00f2ff; /* טורקיז */
+    filter: drop-shadow(0 0 5px #00f2ff);
+}
+
+#timer-text {
+    color: #fff000; /* צהוב בוהק */
+    text-shadow: 0 0 8px rgba(255, 240, 0, 0.5);
+}
+
+/* הפס שמקיף את כל התיבה */
+.timer-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0; /* מעל הרקע, מתחת לכפתורים */
+    fill: none; /* קריטי למניעת המסך השחור */
+}
+
+/* עדכון הטיימר rx שלא יתנגש עם הפינות החדשות */
+#timer-stroke-main {
+    fill: none;
+    stroke: #00f2ff;
+    stroke-width: 4;
+    rx: 34px; /* הגדלנו מ-30 כדי שיישב בול על העיקול הפנימי */
+    filter: drop-shadow(0 0 10px #00f2ff);
+}
+
+/* 4. עדכון הפלאש (שפיעה על המסגרת החדשה) */
+.container.correct-flash::before {
+    background: #1ed760 !important; /* הופך את כל המסגרת לירוקה */
+    filter: drop-shadow(0 0 20px #1ed760);
+}
+
+.container.wrong-flash::before {
+    background: #ff1e3c !important; /* הופך את כל המסגרת לאדומה */
+    filter: drop-shadow(0 0 20px #ff1e3c);
+}
+
+.timer-wrapper {
+    position: relative;
+    /* הסרנו background, border ו-box-shadow */
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 20px;
+    align-items: center;
+    justify-content: center;
+    min-width: 45px; /* שומר על מקום למספר שלא יזוז */
 }
 
-.badge {
-    background: rgba(255, 255, 255, 0.12);
-    padding: 10px 20px;
-    border-radius: 30px;
-    font-size: 0.9rem;
+.btn {
+    background: rgba(255, 255, 255, 0.06); /* שקוף יותר */
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50px;
+    padding: 18px 25px;
+    color: white;
+    font-size: 1.1rem;
     font-weight: 700;
+    margin-bottom: 15px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
 }
 
-/* פס התקדמות (למעלה) */
+.btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #00f2ff; /* מסגרת זוהרת ב-Hover */
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+}
+
+/* צבע ירוק חזק ובועט לתשובה נכונה */
+.btn.correct {
+    background: rgba(30, 215, 96, 0.8) !important; /* ירוק יותר אטום וחי */
+    border-color: #1ed760 !important;
+    box-shadow: 0 0 20px rgba(30, 215, 96, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.3);
+    color: #fff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* צבע אדום חזק וברור לתשובה שגויה */
+.btn.wrong {
+    background: rgba(255, 30, 60, 0.8) !important; /* אדום עוצמתי */
+    border-color: #ff1e3c !important;
+    box-shadow: 0 0 20px rgba(255, 30, 60, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.3);
+    color: #fff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ביטול השקיפות הרגילה בזמן שהכפתור מסומן */
+.btn.correct, .btn.wrong {
+    backdrop-filter: none; /* מסיר את הטשטוש כדי שהצבע יהיה נקי יותר */
+    transform: scale(1.02); /* הגדלה ממש קטנה כדי להדגיש את הבחירה */
+}
+/* מצב לחיצה - הכפתור "נלחץ" פנימה */
+.btn:active {
+    transform: translateY(1px); /* שקיעה קלה */
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: all 0.05s ease; /* תגובה מהירה יותר ללחיצה */
+}
+
+/* הוספת סמן יד (וודא שזה קיים) */
+.btn {
+    cursor: pointer;
+    transition: all 0.2s ease; /* מעבר חלק בין המצבים */
+}
+
+.hidden { display: none !important; }
+/* אנימציה קטנה כשבוחרים תשובה */
+.answer-btn.selected {
+    animation: pulse 0.3s ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.98); }
+    100% { transform: scale(1); }
+}
+/* אנימציית הבזק ירוק (תשובה נכונה) */
+.container.correct-flash {
+    animation: correctFlash 0.6s ease-out;
+}
+
+/* אנימציית הבזק אדום (תשובה שגויה) */
+.container.wrong-flash {
+    animation: wrongFlash 0.6s ease-out;
+}
+
+/* הגדרת האנימציה הנכונה */
+@keyframes correctFlash {
+    0% { background: rgba(255, 255, 255, 0.07); }
+    30% { background: rgba(46, 213, 115, 0.3); border-color: rgba(46, 213, 115, 0.5); box-shadow: 0 0 30px rgba(46, 213, 115, 0.4); }
+    100% { background: rgba(255, 255, 255, 0.07); }
+}
+
+/* הגדרת האנימציה השגויה */
+@keyframes wrongFlash {
+    0% { background: rgba(255, 255, 255, 0.07); }
+    30% { background: rgba(255, 71, 87, 0.3); border-color: rgba(255, 71, 87, 0.5); box-shadow: 0 0 30px rgba(255, 71, 87, 0.4); }
+    100% { background: rgba(255, 255, 255, 0.07); }
+}
+
+/* וודא שהקונטיינר המקורי תומך באנימציה חלקה */
+.container {
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+/* פס ההתקדמות */
 .progress-container {
     width: 100%;
     height: 8px;
     background: rgba(255, 255, 255, 0.1);
     border-radius: 10px;
     margin-bottom: 20px;
+    overflow: hidden;
 }
 
-.progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #ff00ff, #00ffff);
-    width: 0%;
-    transition: width 0.4s ease;
-    box-shadow: 0 0 10px #ff00ff;
+.progress-fill {
+    background: linear-gradient(90deg, #ffffff, #e0e0e0);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 }
 
-/* טקסט הטיימר */
-#timer-text {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: #00d2ff;
+/* שורת הנתונים */
+.quiz-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.info-item {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* 1. שדות הקלט המעוצבים (Inputs) */
+.input-field {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50px;
+    padding: 16px 20px;
+    color: white !important;
+    font-size: 1rem;
     margin-bottom: 15px;
-    text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    text-align: right; /* מתאים לעברית */
+    transition: all 0.3s ease;
 }
 
-/* כפתורי התשובות */
-.options-grid {
+.input-field:focus {
+    border-color: #00f2ff !important;
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.2), 0 0 0px 1000px #2e0d5e inset !important;
+    outline: none;
+}
+
+/* 2. התיקון הקריטי למילוי אוטומטי (Autofill) */
+.input-field:-webkit-autofill,
+.input-field:-webkit-autofill:hover,
+.input-field:-webkit-autofill:focus {
+    /* משנה את צבע הטקסט ללבן */
+    -webkit-text-fill-color: white !important;
+
+    /* יוצר צל פנימי בצבע הסגול הכהה של הרקע שלך שמכסה את הלבן של הדפדפן */
+    box-shadow: 0 0 0px 1000px #2e0d5e inset !important;
+    -webkit-box-shadow: 0 0 0px 1000px #2e0d5e inset !important;
+
+    /* מונע מהדפדפן לנסות לשנות צבע חזרה */
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* 2. כפתורי החלפה (Login/Register) */
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 5px;
+    border-radius: 50px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    font-weight: 700;
+    border-radius: 50px;
+    transition: all 0.3s;
+}
+
+.tab-btn.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.auth-msg {
+    padding: 12px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+/* הודעת שגיאה */
+.auth-msg.error {
+    background: rgba(255, 30, 60, 0.2);
+    border: 1px solid #ff1e3c;
+    color: #ff1e3c;
+    text-shadow: 0 0 5px rgba(255, 30, 60, 0.5);
+}
+
+/* הודעת הצלחה */
+.auth-msg.success {
+    background: rgba(30, 215, 96, 0.2);
+    border: 1px solid #1ed760;
+    color: #1ed760;
+    text-shadow: 0 0 5px rgba(30, 215, 96, 0.5);
+}
+/* מרכז את הכותרת בתוך אזור ההתחלה */
+#start-quiz-area {
+    text-align: center;
     display: flex;
     flex-direction: column;
+    align-items: center;
+}
+
+/* עיצוב הגריד של הכפתורים */
+.button-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* שני טורים */
+    gap: 20px; /* רווח גדול יותר בין הכפתורים */
+    margin-top: 30px;
+    width: 100%;
+    max-width: 400px; /* שומר שהכפתורים לא ימרחו מדי לצדדים */
+}
+
+/* הגבהת הכפתורים ועיצוב הטקסט בתוכם */
+.button-grid .btn {
+    margin: 0;
+    min-height: 120px; /* הופך אותם ליותר גבוהים */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+    border-radius: 20px; /* פינות מעוגלות יותר למראה מודרני */
+}
+
+/* עיצוב האייקונים (האימוג'י) בתוך הכפתור */
+.button-grid .btn span {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+/* פתרון אגרסיבי למילוי אוטומטי */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    /* 1. הפיכת הטקסט ללבן */
+    -webkit-text-fill-color: white !important;
+
+    /* 2. ביטול הרקע הלבן באמצעות צל פנימי בצבע הסגול הכהה של האתר שלך */
+    -webkit-box-shadow: 0 0 0px 1000px #2e0d5e inset !important;
+
+    /* 3. שמירה על הצבע לאורך זמן */
+    transition: background-color 5000000s ease-in-out 0s;
+}
+
+/* נוסף ליתר ביטחון עבור דפדפנים אחרים */
+input:autofill {
+    filter: none;
+}
+/* 1. יצירת הפרדה בין השדות לכפתור */
+#auth-action-btn {
+    margin-top: 25px; /* יוצר מרווח מהשדות שמעליו */
+    background: linear-gradient(135deg, #00f2ff 0%, #00d9ff 100%); /* צבע טורקיז זוהר */
+    color: #1a0633; /* טקסט כהה כדי שיהיה קריא על הרקע הבהיר */
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3);
+    border: none;
+}
+
+/* 2. אפקט מעבר עכבר (Hover) לכפתור */
+#auth-action-btn:hover {
+    background: linear-gradient(135deg, #00d9ff 0%, #00f2ff 100%);
+    transform: translateY(-2px); /* קפיצה קטנה למעלה */
+    box-shadow: 0 6px 20px rgba(0, 242, 255, 0.4);
+}
+
+/* 3. שינוי צבע הודעות השגיאה/הצלחה כדי שלא יתקעו באמצע */
+#auth-message {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+#home-screen {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px; /* מרווח קבוע בין האלמנטים */
+    animation: fadeIn 0.6s ease-out;
+}
+
+/* אנימציית כניסה עדינה למסכים */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* עיצוב הבועות העליונות */
+.quiz-info-bubbles {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.info-bubble {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50px;
+    padding: 8px 18px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.sparkle {
+    color: #fff000;
+    margin-right: 5px;
+}
+
+/* עיצוב כרטיס התוצאות והלידרבורד */
+.result-card, .leaderboard-card {
+    text-align: center;
+    padding: 20px;
+}
+
+.final-score-circle {
+    width: 120px;
+    height: 120px;
+    background: rgba(0, 242, 255, 0.1);
+    border: 3px solid #00f2ff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+    font-size: 2rem;
+    font-weight: bold;
+    color: white;
+    box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+}
+
+/* עיצוב הטבלה בלידרבורד */
+#leaderboard-table {
+    width: 100%;
+    margin: 20px 0;
+    border-collapse: collapse;
+}
+
+#leaderboard-table th {
+    color: #00f2ff;
+    padding: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#leaderboard-table td {
+    padding: 12px;
+    color: white;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+#quiz-screen, #home-screen, #result-screen, .btn {
+    position: relative;
+    z-index: 5; /* גבוה יותר מהמסגרת הזוהרת */
+}
+
+.glass-table-container {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+}
+
+.glass-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: white;
+    text-align: right;
+}
+
+.glass-table th, .glass-table td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.highlight {
+    color: #00f2ff;
+    font-weight: bold;
+    font-size: 1.2rem;
+    text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+/* מיכל הסטטיסטיקות */
+.stats-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+/* כרטיס סטטיסטיקה אישי */
+.stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 242, 255, 0.4);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* אייקון בתוך הכרטיס */
+.stat-icon {
+    font-size: 2.5rem;
+    background: rgba(0, 242, 255, 0.1);
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    box-shadow: inset 0 0 15px rgba(0, 242, 255, 0.2);
+}
+
+/* מידע בטקסט */
+.stat-info {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* הדגשה לציון הנוכחי */
+.current-stat .stat-value {
+    color: #00f2ff;
+}
+
+/* כפתורי פעולה משופרים */
+.result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
-.btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 50px;
-    padding: 18px 25px;
-    color: white;
-    font-size: 1.1rem;
-    font-weight: 700;
-    text-align: right;
+.action-btn {
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.1);
-    box-sizing: border-box;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: 0.3s;
 }
 
-.btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    transform: translateX(-5px);
-    border-color: rgba(255, 255, 255, 0.4);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+.action-btn.primary {
+    grid-column: span 2;
+    background: linear-gradient(90deg, #00f2ff, #0072ff);
+    color: #000;
 }
 
-.btn:active {
-    transform: translateX(-2px) scale(0.98);
-    background: rgba(255, 255, 255, 0.2);
+.action-btn.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* מצבי תשובה */
-.btn.correct { background: #2ed573 !important; border: none; box-shadow: 0 0 15px #2ed573; }
-.btn.wrong { background: #ff4757 !important; border: none; box-shadow: 0 0 15px #ff4757; }
-.btn.disabled { pointer-events: none; opacity: 0.7; }
+.action-btn.outline {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
 
-/* מסכי מעבר */
-.hidden { display: none !important; }
+.action-btn:hover {
+    filter: brightness(1.2);
+    transform: scale(1.02);
+}
+/* סידור הכפתורים אחד מתחת לשני למראה נקי */
+.result-actions-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
 
-.final-score {
-    font-size: 4rem;
+.action-btn.primary {
+    width: 100%;
+    padding: 18px 25px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
     font-weight: 800;
-    margin: 20px 0;
-    background: linear-gradient(to bottom, #fff, #ff00ff);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* הגרדיאנט המקצועי שביקשת */
+    background: linear-gradient(135deg, #00f2ff 0%, #0072ff 100%);
+    color: #000;
+    box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.action-btn.primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 242, 255, 0.5);
+    filter: brightness(1.1);
+}
+
+.action-btn.primary:active {
+    transform: translateY(0);
+}
+
+.icon {
+    font-style: normal;
+    font-size: 1.3rem;
+}
+
+/* האנימציה עצמה */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* כרטיסי הנתונים המעוגלים (עדכון מינורי להתאמה) */
+.stat-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 40px;
+    padding: 10px 25px; /* הפחתת ה-Padding האנכי כדי לאזן */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* אפקט הריחוף על הכרטיס המעוגל */
+.stat-card:hover {
+    border-radius: 50px; /* מתעגל עוד יותר בריחוף */
+    background: rgba(0, 242, 255, 0.08);
+    transform: scale(1.02);
+}
+
+/* הגדלה משמעותית של האימוג'י */
+.stat-icon {
+    font-size: 3.5rem; /* הגדלה מ-1.8rem ל-3.5rem (פי 2 כמעט) */
+    background: transparent; /* הסרת הרקע העיגולי למראה נקי של האימוג'י */
+    width: auto; /* ביטול הרוחב הקבוע */
+    height: auto; /* ביטול הגובה הקבוע */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0; /* ביטול העיגול */
+    box-shadow: none; /* ביטול הצל המקורי */
+    filter: drop-shadow(0 0 10px rgba(0, 242, 255, 0.5)); /* הוספת הילה זוהרת ישירות לאימוג'י */
+}
+
+/* התאמת הכפתורים למטה כדי לשמור על קונטרסט */
+.action-btn.primary {
+    border-radius: 15px; /* הכפתורים נשארים יותר "מרובעים" כדי להבדיל אותם */
+}
+
+/* התאמת הילה זוהרת שונה לשיא אישי (👑) */
+.best-stat .stat-icon {
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6)); /* הילה זהובה */
+}
+
+/* התאמת הטקסט ליד האימוג'י הגדול */
+.stat-info {
+    text-align: right; /* וודא שהטקסט מיושר לימין */
+}
+
+/* הגדרת עיכובים שונים לכל אלמנט ליצירת אפקט המדרגות */
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+
+.result-actions-vertical .action-btn:nth-child(1) { animation-delay: 0.3s; }
+.result-actions-vertical .action-btn:nth-child(2) { animation-delay: 0.4s; }
+.result-actions-vertical .action-btn:nth-child(3) { animation-delay: 0.5s; }
+
+/* הגדרת אנימציית הדופק */
+@keyframes emojiPulse {
+    0% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 5px rgba(0, 242, 255, 0.4));
+    }
+    50% {
+        transform: scale(1.1); /* הגדלה קלה */
+        filter: drop-shadow(0 0 15px rgba(0, 242, 255, 0.7)); /* הילה חזקה */
+    }
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 5px rgba(0, 242, 255, 0.4));
+    }
+}
+
+/* החלת האנימציה על האימוג'י (🎯) */
+.current-stat .stat-icon {
+    font-size: 3.5rem;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    box-shadow: none;
+
+    /* הפעלת האנימציה - פעימה עדינה כל 2 שניות, אינסופית */
+    animation: emojiPulse 2s ease-in-out infinite;
+}
+
+/* אנימציה מותאמת לאימוג'י השיא האישי (👑) */
+@keyframes emojiPulseGold {
+    0% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+    }
+    50% {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8));
+    }
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+    }
+}
+
+.best-stat .stat-icon {
+    font-size: 3.5rem;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    box-shadow: none;
+
+    /* הפעלת האנימציה המוזהבת */
+    animation: emojiPulseGold 2s ease-in-out infinite;
+    animation-delay: 0.5s; /* עיכוב קל כדי שהם לא יפעמו יחד */
+}
+#final-score-text, #personal-best-text {
+    font-variant-numeric: tabular-nums; /* מונע מהמספרים לקפוץ כשהם משתנים */
+    letter-spacing: -1px;
+    background: linear-gradient(to bottom, #fff, #00f2ff);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    font-weight: 900;
+}
+.stat-value {
+    font-family: 'Courier New', Courier, monospace; /* או כל פונט Monospace אחר שאתה אוהב */
+    font-variant-numeric: tabular-nums;
+    min-width: 80px; /* מבטיח שהמקום למספר נשאר קבוע */
+    display: inline-block;
+    text-align: left;
+}
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
 }
 
-/* אנימציות כניסה */
-@keyframes fadeInScale {
-    from { opacity: 0; transform: scale(0.95) translateY(10px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-#quiz-screen:not(.hidden), #result-screen:not(.hidden), #home-screen:not(.hidden) {
-    animation: fadeInScale 0.5s ease-out forwards;
-}
-
-@keyframes buttonSlideIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.btn-animate {
-    animation: buttonSlideIn 0.5s ease-out forwards;
-    opacity: 0;
-}
-
-.btn-animate:nth-child(1) { animation-delay: 0.1s; }
-.btn-animate:nth-child(2) { animation-delay: 0.2s; }
-.btn-animate:nth-child(3) { animation-delay: 0.3s; }
-.btn-animate:nth-child(4) { animation-delay: 0.4s; }
-/* מוודא שכל המסכים לחיצים כשהם מופיעים */
-#home-screen, #quiz-screen, #result-screen {
-    position: relative;
-    z-index: 10;
-}
-
-/* טיפול מיוחד למסך הסיום */
-#result-screen:not(.hidden) {
-    display: flex !important; /* מוודא שהדיספליי תקין */
-    flex-direction: column;
-    align-items: center;
-    pointer-events: all !important; /* מכריח יכולת לחיצה */
-}
-
-/* הכפתור עצמו */
-.restart-btn {
-    pointer-events: all !important;
-    cursor: pointer !important;
-    position: relative;
-    z-index: 100;
-}
-/* מבטיח שכל המסכים יהיו לחיצים כשהם פעילים */
-#home-screen, #quiz-screen, #result-screen {
-    position: relative;
-    z-index: 50; /* ערך גבוה כדי לעקוף את ה-SVG */
-    pointer-events: auto !important;
-}
-
-/* טיפול ספציפי בכפתור ההתחלה */
-.start-btn {
-    position: relative;
-    z-index: 100;
-    cursor: pointer !important;
-    pointer-events: all !important;
-}
-
-/* ה-SVG חייב להיות עם pointer-events: none תמיד! */
-.timer-svg {
-    pointer-events: none !important;
-    z-index: 1; /* נמוך מאוד כדי לא לחסום כלום */
+.pop-animation {
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }

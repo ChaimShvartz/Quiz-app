@@ -9,43 +9,127 @@
 <body>
 
     <div class="container" id="main-container">
-
-        <svg class="timer-svg" id="timer-svg-element">
-            <rect x="0" y="0" width="100%" height="100%" rx="40" class="timer-rect-bg"></rect>
-            <rect id="timer-stroke" x="0" y="0" width="100%" height="100%" rx="40" class="timer-rect-progress"></rect>
+        <svg class="timer-svg">
+            <rect id="timer-stroke-main" width="100%" height="100%" rx="40"></rect>
         </svg>
 
         <div id="home-screen">
-            <h1>המוח שלך: חידון הידע</h1>
-            <p>מוכנים לבחון את האינטליגנציה שלכם?</p>
-            <button class="btn start-btn" onclick="startQuiz()">התחל חידון</button>
-        </div>
+            <h1>חידון המוח Pro</h1>
+            <div class="auth-tabs">
+                <button class="tab-btn active" id="tab-login" onclick="toggleAuthMode('login')">משתמש קיים</button>
+                <button class="tab-btn" id="tab-register" onclick="toggleAuthMode('register')">הרשמה</button>
+            </div>
 
+            <div id="login-form">
+                <div class="input-group">
+                    <label>שם משתמש</label>
+                    <input type="text" id="login-username" class="input-field" placeholder="הכנס שם..." autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>סיסמה</label>
+                    <input type="password" id="login-password" class="input-field" placeholder="הכנס סיסמה..." autocomplete="off">
+                </div>
+            </div>
+
+            <div id="register-form" class="hidden">
+                <div class="input-group">
+                    <label>שם משתמש חדש</label>
+                    <input type="text" id="reg-username" class="input-field" placeholder="בחר שם..." autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>אימייל</label>
+                    <input type="email" id="reg-email" class="input-field" placeholder="הכנס אימייל..." autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>סיסמה חדשה</label>
+                    <input type="password" id="reg-password" class="input-field" placeholder="בחר סיסמה..." autocomplete="off">
+                </div>
+            </div>
+
+            <div id="auth-message" class="auth-msg hidden"></div>
+            <button class="btn" id="auth-action-btn" onclick="handleAuth()">התחבר</button>
+        </div>
+        <div id="start-quiz-area" class="hidden">
+            <h2>שלום, <span id="user-greeting"></span>! 👋</h2>
+            <div class="button-grid">
+                <button class="btn" onclick="startQuiz()"><span>🎮</span>התחל חידון</button>
+                <button class="btn secondary-btn" onclick="showLeaderboard()"><span>🏆</span>לוח תוצאות</button>
+            </div>
+        </div>
         <div id="quiz-screen" class="hidden">
-            <div class="quiz-header">
-                <div class="badge" id="question-counter">שאלה 1 מתוך 0</div>
-                <div class="badge" id="score-display">ניקוד: 0 ✨</div>
+            <div class="quiz-info-bubbles">
+                <div id="question-counter" class="info-bubble">שאלה 1 מתוך 10</div>
+                <div id="score-display" class="info-bubble score-bubble">ניקוד: 0 <span class="sparkle">✨</span></div>
             </div>
 
             <div class="progress-container">
-                <div id="progress-bar" class="progress-bar"></div>
+                <div id="progress-bar" class="progress-fill"></div>
             </div>
 
-            <div id="timer-text">10</div>
-
-            <div class="quiz-content">
+            <div class="question-container">
                 <h2 id="question-text">טוען שאלה...</h2>
-                <div id="options-container" class="options-grid"></div>
+                <div id="options-container" class="options-grid">
+                    </div>
+            </div>
+
+            <div id="timer-text" class="timer-display">10</div>
+        </div>
+
+       <div id="result-screen" class="hidden">
+            <h2 class="result-title">החידון הושלם!</h2>
+
+            <div class="stats-container">
+                <div class="stat-card current-stat">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-info">
+                        <span class="stat-label">דיוק בחידון</span> <span id="final-score-text" class="stat-value">0%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card best-stat">
+                    <div class="stat-icon">👑</div>
+                    <div class="stat-info">
+                        <span class="stat-label">שיא אישי</span>
+                        <span id="personal-best-text" class="stat-value">0/0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-actions-vertical">
+                <button class="action-btn primary" onclick="startQuiz()">
+                    <span>שחק שוב</span>
+                    <i class="icon">🔄</i>
+                </button>
+                <button class="action-btn primary" onclick="showLeaderboard()">
+                    <span>לוח תוצאות</span>
+                    <i class="icon">🏆</i>
+                </button>
+                <button class="action-btn primary" onclick="navigateTo('start-quiz-area')">
+                    <span>מסך הבית</span>
+                    <i class="icon">🏠</i>
+                </button>
             </div>
         </div>
 
-        <div id="result-screen" class="hidden">
-            <h2>החידון הסתיים!</h2>
-            <div class="final-score" id="final-score-text">0/0</div>
-            <button class="btn restart-btn" onclick="restartQuiz()">נסה שוב</button>
+        <div id="leaderboard-screen" class="hidden">
+            <div class="leaderboard-card">
+                <h2>🏆 אלופי החידון</h2>
+                <table id="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>מקום</th>
+                            <th>משתמש</th>
+                            <th>שיא</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+                <button class="btn" onclick="hideLeaderboard()">חזרה לתפריט</button>
+            </div>
         </div>
     </div>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </body>
 </html>
